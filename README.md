@@ -1,4 +1,4 @@
-# ex-java
+# java-ex-iulian
 
 Ejercicios de Java del bootcamp fullstack (Factoría F5). Cada ejercicio vive en su propia carpeta, como proyecto Maven independiente con su README, sus tests y su informe de coverage.
 
