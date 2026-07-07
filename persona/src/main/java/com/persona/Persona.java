@@ -9,6 +9,7 @@ public class Persona {
     private String dni;
     private int nacimiento;
     private int edad;
+
     public Persona(String nombre, String apellido, String dni, int nacimiento) {
         this.nombre = nombre;
         this.apellido = apellido;
@@ -33,11 +34,11 @@ public class Persona {
         return nacimiento;
     }
 
-    public int getEdad(){
+    public int getEdad() {
         return edad;
     }
 
-    private int calcularEdad(){
+    private int calcularEdad() {
         return LocalDate.now().getYear() - nacimiento;
     }
 }
