@@ -3,6 +3,8 @@ package com.persona;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.time.LocalDate;
+
 public class PersonaTest {
 
     @Test
@@ -27,6 +29,12 @@ public class PersonaTest {
     void constructorGuardaElNacimiento() {
         Persona p = new Persona("Antonio", "García", "12345678Z", 1990);
         assertEquals(1990, p.getNacimiento());
+    }
+
+    @Test
+    void elMetodoCalculaLaEdad() {
+        Persona p = new Persona("Antonio", "García", "12345678Z", 1990);
+        assertEquals(LocalDate.now().getYear() - 1990, p.getEdad());
     }
 
 }
