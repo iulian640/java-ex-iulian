@@ -3,7 +3,7 @@ package com.multiplicationtable;
 import java.util.List;
 import java.util.ArrayList;
 
-public class MultiplicationTable {
+public class MultiplicationTable implements InterfaceMultiplicationTable {
 
     private final int FIRST_MULTIPLIER = 1;
     private final int LAST_MULTIPLIER = 10;
