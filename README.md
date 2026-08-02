@@ -8,6 +8,7 @@ Ejercicios de Java del bootcamp fullstack (Factoría F5). Cada ejercicio vive en
 |---------|-----------|-------|
 | [`fizzbuzz/`](fizzbuzz/) | Kata FizzBuzz | TDD, JUnit 5, JaCoCo |
 | [`persona/`](persona/) | Modelado de la clase Persona | POO, encapsulación, tests unitarios |
+| [`multiplication-table/`](multiplication-table/) | Tabla de multiplicar | Bucles, colecciones, tests parametrizados, inyección de dependencias |
 
 ## Cómo ejecutar los tests de un ejercicio
 
