@@ -48,6 +48,10 @@ classDiagram
 - **Dependency injection**: `MultiplicationTableFormatter` takes the `InterfaceMultiplicationTable` contract through its constructor. Its test passes a test double with fixed rows, so the formatter is verified in isolation from the calculation.
 - **IoC container (Guice)**: `IoCContainerModule` declares which implementation resolves the contract, and `Main` asks the injector for the instance instead of building the chain by hand.
 
+### A note on the last two
+
+Splitting the calculation from the formatting pays for itself here: it removes the side effect and makes the output testable. The contract and the container do not. With a single implementation and three classes, injecting `InterfaceMultiplicationTable` and resolving it through Guice buys nothing the constructor was not already doing, and the container needs a test of its own to stay above the coverage threshold. They are in place to practise the pattern, not because the problem asks for it. The point where they would start earning their keep is a second implementation to swap in.
+
 ## Running it
 
 ```bash
