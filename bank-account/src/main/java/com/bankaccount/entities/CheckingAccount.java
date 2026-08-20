@@ -24,17 +24,13 @@ public class CheckingAccount extends Account {
 
     @Override
     public boolean deposit(float amount) {
-        if (amount <= 0) {
+        if (!super.deposit(amount)) {
             return false;
         }
-        if (overdraft == 0) {
-            return super.deposit(amount);
-        }
-        float remainder = amount - overdraft;
-        overdraft = Math.max(0, overdraft - amount);
-        numberOfDeposits++;
-        if (remainder > 0) {
-            balance += remainder;
+        if (overdraft > 0) {
+            float paid = Math.min(overdraft, amount);
+            overdraft -= paid;
+            balance -= paid;
         }
         return true;
     }
