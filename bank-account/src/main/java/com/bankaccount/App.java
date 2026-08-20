@@ -2,29 +2,27 @@ package com.bankaccount;
 
 import java.util.List;
 
-import com.bankaccount.entities.Cuenta;
-import com.bankaccount.entities.CuentaAhorros;
-import com.bankaccount.entities.CuentaCorriente;
+import com.bankaccount.entities.Account;
+import com.bankaccount.entities.CheckingAccount;
+import com.bankaccount.entities.SavingsAccount;
 
 public class App {
 
     public static void main(String[] args) {
-        CuentaAhorros ahorros = new CuentaAhorros(15000f, 6f);
-        ahorros.consignar(2000f);
-        ahorros.retirar(500f);
-        ahorros.retirar(500f);
-        ahorros.retirar(500f);
-        ahorros.retirar(500f);
-        ahorros.retirar(500f);
+        SavingsAccount savings = new SavingsAccount(15000f, 6f);
+        savings.deposit(2000f);
+        for (int i = 0; i < 5; i++) {
+            savings.withdraw(500f);
+        }
 
-        CuentaCorriente corriente = new CuentaCorriente(1000f, 6f);
-        corriente.retirar(1500f);
-        corriente.consignar(300f);
+        CheckingAccount checking = new CheckingAccount(1000f, 6f);
+        checking.withdraw(1500f);
+        checking.deposit(300f);
 
-        for (Cuenta cuenta : List.of(ahorros, corriente)) {
-            cuenta.extractoMensual();
-            System.out.println(cuenta.getClass().getSimpleName());
-            System.out.println(cuenta.imprimir());
+        for (Account account : List.of(savings, checking)) {
+            account.monthlyStatement();
+            System.out.println(account.getClass().getSimpleName());
+            System.out.println(account.print());
             System.out.println();
         }
     }
