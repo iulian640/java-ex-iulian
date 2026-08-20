@@ -11,20 +11,20 @@ import org.junit.jupiter.api.Test;
 class AppTest {
 
     @Test
-    void la_demostracion_imprime_el_extracto_de_las_dos_cuentas() {
-        PrintStream original = System.out;
-        ByteArrayOutputStream capturado = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(capturado, true, StandardCharsets.UTF_8));
+    void the_demo_prints_the_statement_of_both_accounts() {
+        PrintStream originalOut = System.out;
+        ByteArrayOutputStream captured = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
 
         try {
             App.main(new String[0]);
         } finally {
-            System.setOut(original);
+            System.setOut(originalOut);
         }
 
-        String salida = capturado.toString(StandardCharsets.UTF_8);
-        assertTrue(salida.contains("CuentaAhorros"));
-        assertTrue(salida.contains("CuentaCorriente"));
-        assertTrue(salida.contains("Sobregiro:"));
+        String output = captured.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("SavingsAccount"));
+        assertTrue(output.contains("CheckingAccount"));
+        assertTrue(output.contains("Overdraft:"));
     }
 }

@@ -1,9 +1,9 @@
-# Bank Account — Cuenta Bancaria
+# Bank Account
 
 ## Descripción
 
 Modelo de cuentas bancarias en Java que ejercita herencia y polimorfismo. Una clase base
-`Cuenta` define el comportamiento común —consignar, retirar, calcular el interés mensual y
+`Account` define el comportamiento común —consignar, retirar, calcular el interés mensual y
 generar el extracto— y dos clases hijas lo redefinen con sus propias reglas:
 
 - **Cuenta de ahorros**: se desactiva si el saldo baja de 10.000, y entonces deja de admitir
@@ -12,7 +12,7 @@ generar el extracto— y dos clases hijas lo redefinen con sus propias reglas:
 - **Cuenta corriente**: permite retirar más dinero del que hay; lo que falta queda registrado
   como sobregiro, y las consignaciones posteriores lo van cancelando antes de sumar al saldo.
 
-Los atributos de `Cuenta` son `protected`, de modo que las hijas los usan directamente pero
+Los atributos de `Account` son `protected`, de modo que las hijas los usan directamente pero
 quedan cerrados al exterior, que solo accede a través de los métodos públicos.
 
 ## Pre-requisitos
@@ -42,75 +42,82 @@ mvn exec:java
 ```
 
 ```
-CuentaAhorros
-Saldo: 13567,50
-Comisión mensual: 1000,00
-Transacciones: 6
+SavingsAccount
+Balance: 13567,50
+Monthly fee: 1000,00
+Transactions: 6
 
-CuentaCorriente
-Saldo: 0,00
-Comisión mensual: 0,00
-Transacciones: 2
-Sobregiro: 200,00
+CheckingAccount
+Balance: 0,00
+Monthly fee: 0,00
+Transactions: 2
+Overdraft: 200,00
 ```
 
 ## Diagrama UML de clases
 
-![Diagrama de clases](docs/img/diagrama-clases.png)
+![Diagrama de clases](docs/img/class-diagram.png)
 
 ```mermaid
 classDiagram
     direction TB
 
-    class Cuenta {
-        #float saldo
-        #int numeroConsignaciones
-        #int numeroRetiros
-        #float tasaAnual
-        #float comisionMensual
-        +Cuenta(float saldo, float tasaAnual)
-        +consignar(float cantidad) boolean
-        +retirar(float cantidad) boolean
-        +calcularInteresMensual() void
-        +extractoMensual() void
-        +imprimir() String
-        +getNumeroTransacciones() int
+    class Account {
+        #float balance
+        #int numberOfDeposits
+        #int numberOfWithdrawals
+        #float annualRate
+        #float monthlyFee
+        +Account(float balance, float annualRate)
+        +deposit(float amount) boolean
+        +withdraw(float amount) boolean
+        +calculateMonthlyInterest() void
+        +monthlyStatement() void
+        +print() String
+        +getBalance() float
+        +getNumberOfDeposits() int
+        +getNumberOfWithdrawals() int
+        +getAnnualRate() float
+        +getMonthlyFee() float
+        +getNumberOfTransactions() int
     }
 
-    class CuentaAhorros {
-        -boolean activa
-        +consignar(float cantidad) boolean
-        +retirar(float cantidad) boolean
-        +extractoMensual() void
-        +imprimir() String
-        +estaActiva() boolean
-        -actualizarEstado() void
+    class SavingsAccount {
+        -boolean active
+        +SavingsAccount(float balance, float annualRate)
+        +deposit(float amount) boolean
+        +withdraw(float amount) boolean
+        +monthlyStatement() void
+        +print() String
+        +isActive() boolean
+        -updateStatus() void
     }
 
-    class CuentaCorriente {
-        -float sobregiro
-        +consignar(float cantidad) boolean
-        +retirar(float cantidad) boolean
-        +extractoMensual() void
-        +imprimir() String
-        +getSobregiro() float
+    class CheckingAccount {
+        -float overdraft
+        +CheckingAccount(float balance, float annualRate)
+        +deposit(float amount) boolean
+        +withdraw(float amount) boolean
+        +monthlyStatement() void
+        +print() String
+        +getOverdraft() float
     }
 
-    Cuenta <|-- CuentaAhorros
-    Cuenta <|-- CuentaCorriente
+    Account <|-- SavingsAccount
+    Account <|-- CheckingAccount
 ```
 
 ## Reglas de negocio
 
-| Operación | Cuenta | Cuenta de ahorros | Cuenta corriente |
+| Método | Account | SavingsAccount | CheckingAccount |
 |---|---|---|---|
-| Consignar | Suma al saldo y cuenta la operación | Solo si la cuenta está activa | Si hay sobregiro, primero lo cancela |
-| Retirar | No permite superar el saldo | Solo si la cuenta está activa | Permite superar el saldo y genera sobregiro |
-| Interés mensual | `saldo * (tasaAnual / 12 / 100)` | Heredado | Heredado |
-| Extracto mensual | Resta la comisión y aplica el interés | Añade 1.000 por retiro a partir del quinto y recalcula si sigue activa | Invoca al método heredado |
-| Imprimir | Todos los atributos | Saldo, comisión y transacciones | Saldo, comisión, transacciones y sobregiro |
+| deposit | Suma al saldo y cuenta la operación | Solo si la cuenta está activa | Si hay sobregiro, primero lo cancela |
+| withdraw | No permite superar el saldo | Solo si la cuenta está activa | Permite superar el saldo y genera sobregiro |
+| calculateMonthlyInterest | `balance * (annualRate / 12 / 100)` | Heredado | Heredado |
+| monthlyStatement | Resta la comisión y aplica el interés | Añade 1.000 por retiro a partir del quinto y recalcula si sigue activa | Invoca al método heredado |
+| print | Todos los atributos | Saldo, comisión y transacciones | Saldo, comisión, transacciones y sobregiro |
 
-Los métodos `consignar` y `retirar` devuelven `boolean` en lugar de lanzar excepciones: una
+Los métodos `deposit` y `withdraw` devuelven `boolean` en lugar de lanzar excepciones: una
 operación rechazada no es un error del programa, y así ninguna subclase incumple el contrato de
 la clase padre (principio de sustitución de Liskov).
 
@@ -122,15 +129,15 @@ mvn test
 
 46 tests con JUnit 5, organizados en cuatro clases:
 
-- `CuentaTest`: comportamiento de la clase base, incluidos los rechazos (retirar más del saldo,
+- `AccountTest`: comportamiento de la clase base, incluidos los rechazos (retirar más del saldo,
   cantidades negativas o cero) y el cálculo del interés.
-- `CuentaAhorrosTest`: activación e inactivación por saldo, bloqueo de movimientos con la cuenta
+- `SavingsAccountTest`: activación e inactivación por saldo, bloqueo de movimientos con la cuenta
   inactiva y la comisión a partir del quinto retiro.
-- `CuentaCorrienteTest`: generación de sobregiro, sobregiro acumulado y las tres formas de
+- `CheckingAccountTest`: generación de sobregiro, sobregiro acumulado y las tres formas de
   consignar sobre él (menos, justo y más).
-- `HerenciaTest`: comprueba que las dos hijas se pueden usar allí donde se espera una `Cuenta`.
+- `InheritanceTest`: comprueba que las dos hijas se pueden usar allí donde se espera una `Account`.
 
-![Salida de mvn test](docs/img/tests-mvn.png)
+![Salida de mvn test](docs/img/test-run.png)
 
 ### Cobertura
 
@@ -138,9 +145,9 @@ JaCoCo genera el informe en `target/site/jacoco/index.html` y la compilación fa
 cobertura baja del 70%, el mínimo exigido. Cobertura actual: **99% de instrucciones y 100% de
 ramas**, con las tres clases del modelo al 100%.
 
-![Cobertura del proyecto](docs/img/cobertura-jacoco.png)
+![Cobertura del proyecto](docs/img/coverage-summary.png)
 
-![Cobertura de las clases del modelo](docs/img/cobertura-clases.png)
+![Cobertura de las clases del modelo](docs/img/coverage-classes.png)
 
 Para abrir el informe completo:
 
@@ -155,9 +162,9 @@ xdg-open target/site/jacoco/index.html
 src/main/java/com/bankaccount/
 ├── App.java                 demostración polimórfica
 └── entities/
-    ├── Cuenta.java          clase base
-    ├── CuentaAhorros.java   hija: activa/inactiva y comisión por retiros
-    └── CuentaCorriente.java hija: sobregiro
+    ├── Account.java          clase base
+    ├── SavingsAccount.java   hija: activa/inactiva y comisión por retiros
+    └── CheckingAccount.java  hija: sobregiro
 ```
 
 ## Nota sobre los tipos
